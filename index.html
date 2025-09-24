@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ระบบบันทึกคะแนนวิชาเคมี</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Athiti:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --muted: #5b21b6;
+    --muted-2: #6d28d9;
+    --muted-3: #7c3aed;
+    --muted-4: #a78bfa;
+    --text: #111827;
+    --border: rgba(0, 0, 0, .10);
+    --ok: #22c55e;
+    --shadow: 0 14px 36px rgba(91, 33, 182, .18);
+    --card-radius: 22px;
+  }
+  * { box-sizing: border-box }
+  html, body { height: 100% }
+  body {
+    margin: 0;
+    font-family: "Athiti", ui-rounded, system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", Arial, sans-serif;
+    color: var(--text);
+    background: linear-gradient(180deg, #5b21b6 0%, #6d28d9 35%, #7c3aed 60%, #a78bfa 85%, #f5f3ff 100%);
+    background-attachment: fixed;
+  }
+  .container { width: min(1100px, 100% - 24px); margin: 0 auto; padding: clamp(12px, 2vw, 20px) }
+  header { position: sticky; top: 8px; z-index: 100; background: #ffffff; border: 1px solid var(--border); margin: 8px auto 0; border-radius: 16px; box-shadow: 0 10px 24px rgba(0, 0, 0, .06); width: min(1180px, calc(100% - 24px)) }
+  .header-inner { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px clamp(12px, 2vw, 18px) }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0 }
+  .logo { width: 42px; height: 42px; border-radius: 12px; background: #fff; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0, 0, 0, .08); border: 1px solid var(--border); overflow: hidden; flex: 0 0 auto; padding: 6px }
+  .logo img { width: 100%; height: 100%; object-fit: cover }
+  .title { line-height: 1; min-width: 0 }
+  .title h1 { margin: 0; font-size: clamp(1rem, 2.2vw, 1.15rem); font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .title span { display: block; font-size: clamp(.8rem, 1.8vw, .9rem); color: var(--muted) }
+  .who { display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid var(--border); padding: 6px 10px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0, 0, 0, .06) }
+  .who .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(34, 197, 94, .2) }
+  .who .role { font-weight: 800; color: var(--muted) }
+  @media (max-width:480px){ .who { display:none } }
+  main { padding: clamp(8px, 1.8vw, 24px) 0 56px }
+  .login-wrap { width: min(860px, 100% - 16px); margin: clamp(12px, 3vh, 32px) auto 0 }
+  .auth-card2 { background: linear-gradient(180deg, #ede9fe 0%, #f3e8ff 55%, #faf5ff 100%); border: 1px solid var(--border); border-radius: var(--card-radius); box-shadow: var(--shadow); padding: clamp(18px, 2.6vw, 28px) clamp(14px, 2.2vw, 24px) }
+  .auth-card2 .head { display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:10px }
+  .auth-card2 .hat { width: clamp(66px, 10vw, 86px); height: clamp(66px, 10vw, 86px); border-radius:20px; background:#fff; display:grid; place-items:center; margin:0 0 12px 0; box-shadow:0 10px 24px rgba(0,0,0,.08); border:1px solid var(--border); overflow:hidden; padding:6px }
+  .auth-card2 h2 { margin:0; font-size: clamp(1.4rem, 4.6vw, 2.1rem); font-weight:900; letter-spacing:.2px; color:#0f172a }
+  .auth-card2 p.sub { margin:.35rem 0 0; color: var(--muted); font-weight:700 }
+  .auth-row { display:grid; grid-template-columns:1fr 1fr; gap: clamp(10px,2vw,14px); align-items:end; margin-top: clamp(10px,2vw,18px) }
+  .auth-col { display:flex; flex-direction:column; gap:6px; min-width:0 }
+  .auth-col label { font-size:1rem; color:var(--muted); font-weight:700 }
+  .auth-col input,.auth-col select { background:#fff; border-radius:14px; border:1px solid var(--border); padding:12px 14px; font-size:1.05rem; box-shadow:0 6px 14px rgba(0,0,0,.03) }
+  .form-note { grid-column:1/-1; text-align:center; color:var(--muted); font-weight:700; margin-top:8px }
+  @media (max-width:720px){ .auth-row{grid-template-columns:1fr} }
+  .btn{ background:linear-gradient(135deg,#6d28d9,#a78bfa); border:none; color:white; font-weight:900; padding:12px 16px; border-radius:16px; cursor:pointer; transition:.2s; box-shadow:0 10px 18px rgba(91,33,182,.28) }
+  .btn:hover{ transform:translateY(-1px); filter:brightness(1.05) }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none }
+  .btn.secondary{ background:rgba(255,255,255,.12); box-shadow:none; color:var(--muted) }
+  .btn.warn{ background:linear-gradient(135deg,#f59e0b,#fb923c) }
+  .btn.danger{ background:linear-gradient(135deg,#ef4444,#dc2626) }
+  .btn.big{ width:100%; padding:clamp(12px,1.8vw,16px); font-size:clamp(1rem,2.2vw,1.1rem); margin-top:12px }
+  .hint,.tabs-line .t-tab,.card-h strong,label,.chip,.who .role,.title span{ color:var(--muted) }
+  .grid{ display:grid; gap:clamp(12px,2vw,18px) }
+  .card{ background:#ffffff; border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow) }
+  .card-h{ padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between }
+  .card-b{ padding:16px }
+  .toolbar{ display:flex; gap:8px; flex-wrap:wrap }
+  .chip{ display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--border); padding:6px 10px; border-radius:999px }
+  .mini{ font-size:.95rem }
+  table{ width:100%; border-collapse:separate; border-spacing:0; margin-top:8px }
+  th,td{ padding:10px 12px; text-align:left; border-bottom:1px solid var(--border) }
+  th{ color:var(--muted); font-weight:800; background:#f5f3ff }
+  tr:hover td{ background:#faf7ff }
+  .number{ font-variant-numeric: tabular-nums }
+  .stat{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+  .stat .box{ background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px }
+  .stat .val{ font-size:1.5rem; font-weight:900 }
+  .gauge{ height:16px; background:#efe9ff; border-radius:999px; border:1px solid var(--border); overflow:hidden }
+  .gauge>div{ height:100%; background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981,#22c55e); width:0% }
+  .tabs-line{ display:flex; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding:0 8px }
+  .t-tab{ padding:10px 12px; border-radius:10px 10px 0 0; background:transparent; cursor:pointer; border:1px solid transparent }
+  .t-tab.active{ background:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,0)); border:1px solid var(--border); border-bottom-color:transparent }
+  .section{ display:none }
+  .section.active{ display:block }
+  .toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:18px; background:#ffffff; border:1px solid var(--border); color:var(--muted); padding:10px 14px; border-radius:12px; box-shadow:var(--shadow); display:none; z-index:2000; font-weight:800 }
+  footer{ margin:28px auto 20px; color:#2e1065; text-align:center; font-weight:700; background:#ffffff99; border:1px solid var(--border); border-radius:14px; padding:10px 14px; width:min(1180px,calc(100% - 24px)); box-shadow:0 10px 24px rgba(0,0,0,.06) }
+  #studentArea .card{ width:min(860px,100%); margin:0 auto }
+  .row-flex{ display:flex; gap:12px; flex-wrap:wrap }
+  .row-flex>*{ flex:1 1 220px }
+  .score-missing{ color:#ef4444; font-weight:800 }
+  .modal{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:linear-gradient(180deg,rgba(167,139,250,.25),rgba(236,233,255,.35)); backdrop-filter:blur(3px); z-index:1900; padding:16px }
+  .modal.show{ display:flex }
+  .panel{ background:#ffffff; border:1px solid var(--border); border-radius:16px; max-width:760px; width:min(760px,100%); box-shadow:var(--shadow) }
+  .panel-h{ padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center }
+  .panel-b{ padding:14px 16px }
+  .busy{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:linear-gradient(180deg,rgba(167,139,250,.25),rgba(236,233,255,.4)); backdrop-filter:blur(2px); z-index:2500 }
+  .busy .box{ background:#fff; border:1px solid var(--border); border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow); min-width:280px; justify-content:center }
+  .spinner{ width:28px; height:28px; border-radius:50%; border:3px solid #e5e7eb; border-top-color:#7c3aed; animation:spin 1s linear infinite }
+  @keyframes spin{ to{ transform:rotate(360deg) } }
+  .icon-ok{ width:28px; height:28px; color:#22c55e }
+  .icon-err{ width:28px; height:28px; color:#ef4444 }
+</style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <img src="https://img2.pic.in.th/pic/atom.png" alt="atom" onerror="this.style.display='none'">
+        </div>
+        <div class="title">
+          <h1>ระบบบันทึกคะแนนวิชาเคมีเพิ่มเติม 5</h1>
+          <span>เว็บแอปสำหรับดูคะแนนติดตามงาน</span>
+        </div>
+      </div>
+      <div class="who" id="whoChip">
+        <div class="dot"></div>
+        <div><span class="role" id="whoRole">ยังไม่เข้าสู่ระบบ</span> · <span id="whoName">-</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="login-wrap" id="authCard">
+      <div class="auth-card2">
+        <div class="head">
+          <div class="hat" aria-hidden="true">
+            <img src="https://img2.pic.in.th/pic/atom.png" alt="atom" style="width:100%;height:100%;object-fit:cover">
+          </div>
+          <h2>ระบบบันทึกคะแนนนักเรียน</h2>
+          <p class="sub">กรุณาเข้าสู่ระบบเพื่อดำเนินการ</p>
+        </div>
+
+        <form id="loginCard" novalidate>
+          <div class="auth-row">
+            <div class="auth-col">
+              <label for="role">เข้าสู่ระบบโดย</label>
+              <select id="role" required>
+                <option value="student" selected>นักเรียน</option>
+                <option value="teacher">ครูผู้สอน</option>
+              </select>
+            </div>
+
+            <div class="auth-col role-student">
+              <label for="lcStuId">เลขประจำตัวนักเรียน</label>
+              <input id="lcStuId" inputmode="numeric" pattern="[0-9]{1,20}" placeholder="เช่น 12345">
+            </div>
+
+            <div class="auth-col role-teacher" style="display:none">
+              <label for="lcUser">ชื่อผู้ใช้</label>
+              <input id="lcUser" autocomplete="username" placeholder="เช่น teacher">
+            </div>
+            <div class="auth-col role-teacher" style="display:none">
+              <label for="lcPass">รหัสผ่าน</label>
+              <input id="lcPass" type="password" autocomplete="current-password" placeholder="เช่น ••••••••">
+            </div>
+
+            <div class="auth-col" style="grid-column:1 / -1">
+              <button class="btn big" type="submit">เข้าสู่ระบบ</button>
+            </div>
+            <div class="form-note">ถ้าเป็นนักเรียน ให้กรอกเฉพาะเลขประจำตัว</div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <section id="studentArea" style="display:none">
+      <div class="grid">
+        <div class="card">
+          <div class="card-h">
+            <div><strong>คะแนนของฉัน</strong></div>
+            <div class="toolbar">
+              <span class="chip mini" id="stuInfo"></span>
+              <button class="btn secondary mini" id="btnStuRefresh">รีเฟรช</button>
+              <button class="btn mini warn" id="btnStuLogout">ออกจากระบบ</button>
+            </div>
+          </div>
+          <div class="card-b">
+            <div class="stat" id="stuStat">
+              <div class="box">
+                <div class="hint">คะแนนสะสม</div>
+                <div class="val number" id="sumScore">0</div>
+              </div>
+              <div class="box">
+                <div class="hint">คะแนนเต็มรวม</div>
+                <div class="val number" id="sumMax">0</div>
+              </div>
+              <div class="box">
+                <div class="hint">% รวม</div>
+                <div class="val number" id="sumPercent">0%</div>
+              </div>
+            </div>
+            <div style="margin-top:10px">
+              <div class="row-flex">
+                <div class="auth-col">
+                  <label>เกรด (0–4)</label>
+                  <div class="val number" id="gradePoint" style="font-size:1.9rem;font-weight:900">-</div>
+                </div>
+                <div class="auth-col" style="flex:2">
+                  <label>แถบเปอร์เซ็นต์</label>
+                  <div class="gauge">
+                    <div id="gaugeBar"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;overflow:auto">
+              <table id="tblMyScores">
+                <thead>
+                  <tr>
+                    <th>งาน</th>
+                    <th class="number">คะแนน</th>
+                    <th class="number">คะแนนเต็ม</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <div class="empty" id="myScoresEmpty" style="display:none;color:#8b5cf6">ยังไม่มีคะแนน</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="teacherArea" style="display:none">
+      <div class="card">
+        <div class="card-h">
+          <div class="toolbar"><span class="chip mini" id="teaInfo"></span></div>
+          <div class="toolbar"><button class="btn secondary mini" id="btnTeaLogout">ออกจากระบบ</button></div>
+        </div>
+        <div class="card-b">
+          <div class="tabs-line" role="tablist" id="teacherTabs">
+            <button class="t-tab active" data-ttab="t-students">นักเรียน</button>
+            <button class="t-tab" data-ttab="t-assignments">งาน</button>
+            <button class="t-tab" data-ttab="t-scores">บันทึกคะแนน</button>
+            <button class="t-tab" data-ttab="t-gradescale">สเกลเกรด</button>
+            <button class="t-tab" data-ttab="t-summary">สรุป/ส่งออก</button>
+          </div>
+
+          <div class="section active" id="t-students">
+            <div class="toolbar" style="margin:10px 0">
+              <button class="btn mini" id="btnAddStu">เพิ่มนักเรียน</button>
+              <button class="btn secondary mini" id="btnLoadStu">รีเฟรช</button>
+            </div>
+            <div style="overflow:auto">
+              <table id="tblStudents">
+                <thead>
+                  <tr>
+                    <th>เลขประจำตัว</th>
+                    <th>ชื่อ</th>
+                    <th>ห้อง</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <div class="empty" id="stuEmpty" style="display:none;color:#8b5cf6">ยังไม่มีนักเรียน</div>
+            </div>
+          </div>
+
+          <div class="section" id="t-assignments">
+            <div class="toolbar" style="margin:10px 0">
+              <button class="btn mini" id="btnAddAsm">เพิ่มงาน</button>
+              <button class="btn secondary mini" id="btnLoadAsm">รีเฟรช</button>
+            </div>
+            <div style="overflow:auto">
+              <table id="tblAssignments">
+                <thead>
+                  <tr>
+                    <th>รหัส</th>
+                    <th>ชื่องาน</th>
+                    <th class="number">เต็ม</th>
+                    <th class="number">ลำดับ</th>
+                    <th>สถานะ</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <div class="empty" id="asmEmpty" style="display:none;color:#8b5cf6">ยังไม่มีงาน</div>
+            </div>
+          </div>
+
+          <div class="section" id="t-scores">
+            <div class="row-flex" style="margin-top:0">
+              <div class="auth-col">
+                <label>ห้อง</label>
+                <select id="scClass">
+                  <option value="ม.6/6">ม.6/6</option>
+                  <option value="ม.6/7">ม.6/7</option>
+                  <option value="ม.6/8">ม.6/8</option>
+                  <option value="ม.6/9">ม.6/9</option>
+                  <option value="ม.6/10">ม.6/10</option>
+                  <option value="ม.6/11">ม.6/11</option>
+                </select>
+              </div>
+              <div class="auth-col">
+                <label>เลือกงาน</label>
+                <select id="scAssignment"></select>
+              </div>
+            </div>
+            <div class="toolbar" style="margin:10px 0">
+              <button class="btn mini" id="btnLoadScores">โหลดรายชื่อ</button>
+              <button class="btn mini" id="btnSaveAllScores" disabled>บันทึกทั้งหมด</button>
+            </div>
+            <div style="overflow:auto">
+              <table id="tblScoreEntry">
+                <thead>
+                  <tr>
+                    <th>เลขประจำตัว</th>
+                    <th>ชื่อ</th>
+                    <th class="number">คะแนน</th>
+                    <th class="number">เต็ม</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <div class="empty" id="scoreEmpty" style="display:none;color:#8b5cf6">เลือกงานและห้องเพื่อเริ่มบันทึกคะแนน</div>
+            </div>
+          </div>
+
+          <div class="section" id="t-gradescale">
+            <div class="toolbar" style="margin:10px 0">
+              <button class="btn mini" id="btnAddScale">เพิ่มช่วง</button>
+              <button class="btn secondary mini" id="btnLoadScale">รีเฟรช</button>
+              <button class="btn mini warn" id="btnSaveScale">บันทึกสเกลเกรด</button>
+            </div>
+            <div style="overflow:auto">
+              <table id="tblScale">
+                <thead>
+                  <tr>
+                    <th class="number">% ขั้นต่ำ</th>
+                    <th class="number">เกรด</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <div class="empty" id="scaleEmpty" style="display:none;color:#8b5cf6">ยังไม่มีสเกลเกรด</div>
+            </div>
+          </div>
+
+          <div class="section" id="t-summary">
+            <div class="row-flex" style="margin-top:0">
+              <div class="auth-col">
+                <label>ห้อง</label>
+                <select id="sumClass">
+                  <option value="ม.6/6">ม.6/6</option>
+                  <option value="ม.6/7">ม.6/7</option>
+                  <option value="ม.6/8">ม.6/8</option>
+                  <option value="ม.6/9">ม.6/9</option>
+                  <option value="ม.6/10">ม.6/10</option>
+                  <option value="ม.6/11">ม.6/11</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar" style="margin:10px 0">
+              <button class="btn mini" id="btnRebuild">คำนวณใหม่</button>
+              <button class="btn secondary mini" id="btnLoadSummary">โหลดสรุป</button>
+              <button class="btn mini" id="btnExportCsv">ดาวน์โหลด CSV</button>
+            </div>
+            <div style="overflow:auto">
+              <table id="tblSummary">
+                <thead>
+                  <tr>
+                    <th>ห้อง</th>
+                    <th>เลขประจำตัว</th>
+                    <th>ชื่อ</th>
+                    <th class="number">SumScore</th>
+                    <th class="number">SumMax</th>
+                    <th class="number">Percent</th>
+                    <th class="number">Grade</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <div class="empty" id="summaryEmpty" style="display:none;color:#8b5cf6">ยังไม่มีสรุป</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>พัฒนาระบบโดย นายอธิวัฒน์ ทิมทอง ร่วมกับ คุณครูศุกล นฤมลธนภัทร</footer>
+
+  <div class="modal" id="modalStu" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-h">
+        <strong id="modalStuTitle">เพิ่ม/แก้ไขนักเรียน</strong>
+        <button class="btn secondary mini" data-close="#modalStu">ปิด</button>
+      </div>
+      <form class="panel-b" id="formStu" novalidate>
+        <div class="row-flex">
+          <div class="auth-col">
+            <label>เลขประจำตัว</label><input id="mStuId" required></div>
+          <div class="auth-col">
+            <label>ชื่อ</label><input id="mStuName" required></div>
+          <div class="auth-col">
+            <label>ห้อง</label>
+            <select id="mStuClass" required>
+              <option value="ม.6/6">ม.6/6</option>
+              <option value="ม.6/7">ม.6/7</option>
+              <option value="ม.6/8">ม.6/8</option>
+              <option value="ม.6/9">ม.6/9</option>
+              <option value="ม.6/10">ม.6/10</option>
+              <option value="ม.6/11">ม.6/11</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar" style="margin-top:10px"><button class="btn mini" type="submit">บันทึก</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalAsm" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-h">
+        <strong id="modalAsmTitle">เพิ่ม/แก้งาน</strong>
+        <button class="btn secondary mini" data-close="#modalAsm">ปิด</button>
+      </div>
+      <form class="panel-b" id="formAsm" novalidate>
+        <input type="hidden" id="mAsmId">
+        <div class="row-flex">
+          <div class="auth-col">
+            <label>ชื่องาน</label><input id="mAsmName" required></div>
+          <div class="auth-col">
+            <label>คะแนนเต็ม</label><input id="mAsmMax" inputmode="decimal" required></div>
+          <div class="auth-col">
+            <label>ลำดับ</label><input id="mAsmOrder" inputmode="numeric" value="1" required></div>
+          <div class="auth-col">
+            <label>สถานะ</label>
+            <select id="mAsmActive">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar" style="margin-top:10px"><button class="btn mini" type="submit">บันทึก</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="busy" id="busy">
+    <div class="box">
+      <div class="spinner" id="busySpin"></div>
+      <svg id="busyOk" class="icon-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="display:none">
+        <path stroke-width="2" d="M20 6 9 17l-5-5" /></svg>
+      <svg id="busyErr" class="icon-err" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="display:none">
+        <path stroke-width="2" d="M18 6 6 18M6 6l12 12" /></svg>
+      <div id="busyText">กำลังทำงาน…</div>
+    </div>
+  </div>
+
+  <script>
+    /* Helpers */
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    function toast(msg, type = "info") {
+      let t = $("#toast");
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'toast';
+        t.className = 'toast';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.display = "block";
+      t.style.background = "#ffffff";
+      t.style.color = (type === "danger") ? "#ef4444" : "#5b21b6";
+      t.style.borderColor = (type === "danger") ? "rgba(239,68,68,.65)" : "var(--border)";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.style.display = "none", 2800);
+    }
+
+    /* Modal helpers */
+    function openModal(sel) {
+      const el = $(sel);
+      if (!el) return;
+      el.classList.add('show');
+      el.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(sel) {
+      const el = $(sel);
+      if (!el) return;
+      el.classList.remove('show');
+      el.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-close]');
+      if (b) closeModal(b.getAttribute('data-close'));
+      if (e.target.classList.contains('modal')) closeModal('#' + e.target.id);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') $$('.modal.show').forEach(m => closeModal('#' + m.id));
+    });
+
+    /* Busy overlay */
+    function busyStart(text = "กำลังทำงาน…") {
+      $("#busyText").textContent = text;
+      $("#busySpin").style.display = '';
+      $("#busyOk").style.display = 'none';
+      $("#busyErr").style.display = 'none';
+      $("#busy").style.display = 'flex';
+    }
+    function busyDoneOK(text = "สำเร็จ") {
+      $("#busyText").textContent = text;
+      $("#busySpin").style.display = 'none';
+      $("#busyOk").style.display = '';
+      setTimeout(() => $("#busy").style.display = 'none', 900);
+    }
+    function busyDoneErr(text = "ล้มเหลว") {
+      $("#busyText").textContent = text;
+      $("#busySpin").style.display = 'none';
+      $("#busyErr").style.display = '';
+      setTimeout(() => $("#busy").style.display = 'none', 1400);
+    }
+
+    /* ========= Bridge: Apps Script or Mock ========= */
+    const env = {
+      hasServer: typeof google !== "undefined" && google.script && google.script.run,
+      student: null,
+      teacher: null,
+      tokens: { student: null, teacher: null }
+    };
+
+    function callAPI(name, args = [], success, failure) {
+      if (env.hasServer) {
+        try {
+          google.script.run.withSuccessHandler(success).withFailureHandler(err => {
+            console.error(err);
+            failure && failure(err && err.message ? err.message : "เกิดข้อผิดพลาด");
+          })[name](...args);
+        } catch (e) {
+          console.error(e);
+          failure && failure("เรียกใช้งานไม่ได้");
+        }
+      } else {
+        try {
+          const res = MockDB[name](...args);
+          success && success(res);
+        } catch (e) {
+          console.error(e);
+          failure && failure("โหมดสาธิต: พบข้อผิดพลาด");
+        }
+      }
+    }
+
+    /* ========= Mock DB (สำหรับรันนอก Apps Script) ========= */
+    // (เหมือนเดิม ตัดออกเพื่อย่นย่อ – ถ้าคุณใช้บน GAS จริง MockDB จะไม่ถูกใช้)
+
+    /* ========= Auth ========= */
+    function setWho(roleText, nameText) {
+      $("#whoRole").textContent = roleText;
+      $("#whoName").textContent = nameText || "-";
+    }
+    function showArea(area) {
+      $("#authCard").style.display = area ? "none" : "block";
+      $("#studentArea").style.display = area === "student" ? "block" : "none";
+      $("#teacherArea").style.display = area === "teacher" ? "block" : "none";
+    }
+
+    (function() {
+      const roleSel = $("#role"), form = $("#loginCard");
+      function toggleRoleUI() {
+        const isTeacher = roleSel.value === "teacher";
+        $$(".role-teacher").forEach(el => el.style.display = isTeacher ? "" : "none");
+        $$(".role-student").forEach(el => el.style.display = isTeacher ? "none" : "");
+      }
+      roleSel.addEventListener("change", toggleRoleUI);
+      toggleRoleUI();
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const role = roleSel.value;
+        if (role === "student") {
+          const id = $("#lcStuId").value.trim();
+          if (!/^[0-9]{1,20}$/.test(id)) {
+            toast("กรุณากรอกเลขประจำตัวเป็นตัวเลขเท่านั้น", "danger");
+            return;
+          }
+          busyStart("กำลังเข้าสู่ระบบ…");
+          callAPI("loginStudent", [id], (res) => {
+            if (res && res.ok) {
+              env.student = { id: res.studentId, name: res.name };
+              env.tokens.student = res.token;
+              setWho("นักเรียน", `${res.studentId} · ${res.name}`);
+              $("#stuInfo").textContent = `${res.studentId} · ${res.name}`;
+              showArea("student");
+              loadStudentData();
+              busyDoneOK("เข้าสู่ระบบสำเร็จ");
+            } else {
+              busyDoneErr("เข้าสู่ระบบไม่สำเร็จ");
+              toast(res && res.error ? res.error : "เข้าสู่ระบบไม่สำเร็จ", "danger");
+            }
+          }, (err) => {
+            busyDoneErr("เข้าสู่ระบบไม่สำเร็จ");
+            toast(err, "danger");
+          });
+        } else {
+          const u = $("#lcUser").value.trim(), p = $("#lcPass").value;
+          if (!u || !p) { toast("กรุณากรอกชื่อผู้ใช้และรหัสผ่าน", "danger"); return; }
+          busyStart("กำลังเข้าสู่ระบบ…");
+          callAPI("loginTeacher", [u, p], (res) => {
+            if (res && res.ok) {
+              env.teacher = { username: res.username };
+              env.tokens.teacher = res.token;
+              setWho("ครู", res.username);
+              $("#teaInfo").textContent = `ครู: ${res.username}`;
+              showArea("teacher");
+              teacherInit();
+              busyDoneOK("เข้าสู่ระบบสำเร็จ");
+            } else {
+              busyDoneErr("เข้าสู่ระบบไม่สำเร็จ");
+              toast(res && res.error ? res.error : "เข้าสู่ระบบไม่สำเร็จ", "danger");
+            }
+          }, (err) => {
+            busyDoneErr("เข้าสู่ระบบไม่สำเร็จ");
+            toast(err, "danger");
+          });
+        }
+      });
+    })();
+
+    /* ========= Student ========= */
+    function loadStudentData() {
+      if (!env.student) return;
+      const id = env.student.id;
+      busyStart("กำลังโหลดข้อมูล…");
+
+      // ✅ เรียกครั้งเดียว ได้งาน (Active) + คะแนนของฉัน
+      callAPI("myAssignmentsWithScores", [id], (rows) => {
+        renderMyAssignments(rows || []);
+        // สรุปยังใช้ summaryFor เหมือนเดิม
+        callAPI("summaryFor", [id], (sum) => {
+          applySummary(sum);
+          busyDoneOK("โหลดแล้ว");
+        }, (err) => {
+          applySummary(null);
+          busyDoneErr("โหลดสรุปไม่สำเร็จ");
+          toast(err, "danger");
+        });
+      }, (err) => {
+        busyDoneErr("โหลดข้อมูลไม่สำเร็จ");
+        toast(err, "danger");
+      });
+    }
+
+    // ✅ วาดตารางจากข้อมูลที่รวมเสร็จแล้ว
+    function renderMyAssignments(rows) {
+      const tb = document.querySelector("#tblMyScores tbody");
+      tb.innerHTML = "";
+      let any = false;
+
+      rows.forEach(r => {
+        any = true;
+        const got = (r.Score === null || typeof r.Score === "undefined") ? null : Number(r.Score);
+        const max = Number(r.MaxScore) || 0;
+        const scoreCell = (got === null)
+          ? `<td class="number"><span class="score-missing">0</span></td>`
+          : `<td class="number">${got}</td>`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${r.AssignmentName || ''}</td>${scoreCell}<td class="number">${max}</td>`;
+        tb.appendChild(tr);
+      });
+
+      document.getElementById("myScoresEmpty").style.display = any ? "none" : "block";
+    }
+
+    function applySummary(s) {
+      s = s || { SumScore: 0, SumMax: 0, Percent: 0, GradePoint: null };
+      document.getElementById("sumScore").textContent = s.SumScore || 0;
+      document.getElementById("sumMax").textContent = s.SumMax || 0;
+      document.getElementById("sumPercent").textContent = ((+s.Percent) || 0).toFixed(2) + "%";
+      document.getElementById("gradePoint").textContent = (s.GradePoint === 0 || s.GradePoint) ? s.GradePoint : "-";
+      document.getElementById("gaugeBar").style.width = Math.max(0, Math.min(100, s.Percent || 0)) + "%";
+    }
+    document.getElementById("btnStuRefresh").addEventListener("click", loadStudentData);
+    document.getElementById("btnStuLogout").addEventListener("click", () => {
+      env.student = null; env.tokens.student = null;
+      setWho("ยังไม่เข้าสู่ระบบ", "-");
+      showArea(null);
+      toast("ออกจากระบบแล้ว");
+    });
+
+    /* ========= Teacher ========= */
+    function teacherInit() {
+      const firstTab = $("#teacherTabs .t-tab");
+      if (firstTab) {
+        $$("#teacherTabs .t-tab").forEach(t => t.classList.remove("active"));
+        firstTab.classList.add("active");
+        const id = firstTab.dataset.ttab;
+        $$(".section", $("#teacherArea")).forEach(sec => sec.classList.toggle("active", sec.id === id));
+      }
+      $("#teacherTabs").onclick = (e) => {
+        const btn = e.target.closest(".t-tab");
+        if (!btn) return;
+        const id = btn.dataset.ttab;
+        $$("#teacherTabs .t-tab").forEach(x => x.classList.toggle("active", x === btn));
+        $$(".section", $("#teacherArea")).forEach(sec => sec.classList.toggle("active", sec.id === id));
+      };
+
+      loadAssignments();
+      loadStudents();
+      loadScale();
+    }
+    $("#btnTeaLogout")?.addEventListener("click", () => {
+      env.teacher = null; env.tokens.teacher = null;
+      setWho("ยังไม่เข้าสู่ระบบ", "-"); showArea(null); toast("ออกจากระบบแล้ว");
+    });
+
+    function refreshAssignmentSelect() {
+      callAPI("listAssignments", [], (rows) => {
+        const sel = $("#scAssignment");
+        sel.innerHTML = "";
+        (rows || []).filter(a => a.Active).forEach(a => {
+          const opt = document.createElement("option");
+          opt.value = a.AssignmentID;
+          opt.textContent = `${a.AssignmentName} (${a.MaxScore})`;
+          sel.appendChild(opt);
+        });
+      });
+    }
+
+    /* Students table */
+    function loadStudents() {
+      busyStart("กำลังโหลดนักเรียน…");
+      callAPI("listStudents", [], (rows) => {
+        const tb = $("#tblStudents tbody");
+        tb.innerHTML = "";
+        if (!rows || !rows.length) { $("#stuEmpty").style.display = "block"; busyDoneOK("โหลดแล้ว"); return; }
+        $("#stuEmpty").style.display = "none";
+        rows.forEach(s => {
+          const tr = document.createElement("tr");
+          tr.dataset.id = s.StudentID; tr.dataset.name = s.Name; tr.dataset.class = s.Class;
+          tr.innerHTML = `<td>${s.StudentID}</td><td>${s.Name}</td><td>${s.Class}</td><td><div class="toolbar"><button class="btn secondary mini" data-edit>แก้ไข</button></div></td>`;
+          tb.appendChild(tr);
+        });
+        busyDoneOK("โหลดแล้ว");
+      }, () => busyDoneErr("โหลดไม่สำเร็จ"));
+    }
+    $("#tblStudents").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-edit]"); if (!btn) return;
+      const tr = btn.closest("tr"); if (!tr) return;
+      $("#mStuId").value = tr.dataset.id; $("#mStuName").value = tr.dataset.name; $("#mStuClass").value = tr.dataset.class;
+      $("#mStuId").readOnly = true; $("#modalStuTitle").textContent = "แก้ไขนักเรียน"; openModal("#modalStu");
+    });
+    $("#btnLoadStu").addEventListener("click", loadStudents);
+    $("#btnAddStu").addEventListener("click", () => {
+      $("#mStuId").value = ""; $("#mStuName").value = ""; $("#mStuClass").value = "ม.6/6";
+      $("#mStuId").readOnly = false; $("#modalStuTitle").textContent = "เพิ่มนักเรียน"; openModal("#modalStu");
+    });
+
+    /* Assignments CRUD */
+    function loadAssignments() {
+      busyStart("กำลังโหลดงาน…");
+      callAPI("listAssignments", [], (rows) => {
+        const tb = $("#tblAssignments tbody");
+        tb.innerHTML = "";
+        if (!rows || !rows.length) { $("#asmEmpty").style.display = "block"; busyDoneOK("โหลดแล้ว"); return; }
+        $("#asmEmpty").style.display = "none";
+        rows.forEach(a => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${a.AssignmentID}</td><td>${a.AssignmentName}</td><td class="number">${a.MaxScore}</td><td class="number">${a.Order}</td><td>${a.Active?'<span style="color:#16a34a">Active</span>':'<span style="color:#9333ea">Inactive</span>'}</td><td><div class="toolbar"><button class="btn secondary mini" data-editasm="${a.AssignmentID}">แก้ไข</button><button class="btn danger mini" data-delasm="${a.AssignmentID}">ปิดใช้งาน</button></div></td>`;
+          tb.appendChild(tr);
+        });
+        busyDoneOK("โหลดแล้ว");
+        refreshAssignmentSelect();
+
+        tb.onclick = (e) => {
+          const eb = e.target.closest("[data-editasm]");
+          const db = e.target.closest("[data-delasm]");
+          if (eb) {
+            const id = eb.getAttribute("data-editasm");
+            const a = (rows || []).find(x => x.AssignmentID === id);
+            if (!a) return;
+            $("#mAsmId").value = a.AssignmentID;
+            $("#mAsmName").value = a.AssignmentName;
+            $("#mAsmMax").value = a.MaxScore;
+            $("#mAsmOrder").value = a.Order;
+            $("#mAsmActive").value = a.Active ? "true" : "false";
+            $("#modalAsmTitle").textContent = "แก้งาน";
+            openModal("#modalAsm");
+          }
+          if (db) {
+            const id = db.getAttribute("data-delasm");
+            if (!confirm("ยืนยันปิดใช้งานงานนี้?")) return;
+            busyStart("กำลังอัปเดต…");
+            callAPI("deleteAssignment", [id], (res) => {
+              if (res && res.ok !== false) { loadAssignments(); busyDoneOK("อัปเดตแล้ว"); }
+              else { busyDoneErr("ทำรายการไม่สำเร็จ"); toast(res.error || "ทำรายการไม่สำเร็จ", "danger"); }
+            }, (err) => { busyDoneErr("ทำรายการไม่สำเร็จ"); toast(err, "danger"); });
+          }
+        };
+      }, () => busyDoneErr("โหลดไม่สำเร็จ"));
+    }
+    $("#btnLoadAsm").addEventListener("click", loadAssignments);
+    document.getElementById("btnAddAsm").addEventListener("click", () => {
+      $("#mAsmId").value = ""; $("#mAsmName").value = ""; $("#mAsmMax").value = ""; $("#mAsmOrder").value = "1"; $("#mAsmActive").value = "true";
+      $("#modalAsmTitle").textContent = "เพิ่มงาน"; openModal("#modalAsm");
+    });
+
+    /* Modals submit */
+    $("#formStu").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const stu = { StudentID: $("#mStuId").value.trim(), Name: $("#mStuName").value.trim(), Class: $("#mStuClass").value };
+      if (!stu.StudentID || !stu.Name || !stu.Class) { toast("กรุณากรอกข้อมูลให้ครบ", "danger"); return; }
+      busyStart("กำลังบันทึก…");
+      callAPI("upsertStudent", [stu], (res) => {
+        if (res && res.ok !== false) { loadStudents(); busyDoneOK(); closeModal("#modalStu"); }
+        else { busyDoneErr(); toast("บันทึกไม่สำเร็จ", "danger"); }
+      });
+    });
+    $("#formAsm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const a = {
+        AssignmentID: $("#mAsmId").value || null,
+        AssignmentName: $("#mAsmName").value.trim(),
+        MaxScore: Number($("#mAsmMax").value),
+        Order: Number($("#mAsmOrder").value),
+        Active: $("#mAsmActive").value === "true"
+      };
+      if (!a.AssignmentName || !(a.MaxScore > 0)) { toast("กรอกชื่องานและคะแนนเต็ม (>0)", "danger"); return; }
+      busyStart("กำลังบันทึก…");
+      callAPI("upsertAssignment", [a], (res) => {
+        if (res && res.ok !== false) { loadAssignments(); busyDoneOK(); closeModal("#modalAsm"); }
+        else { busyDoneErr(); toast("บันทึกไม่สำเร็จ", "danger"); }
+      });
+    });
+
+    /* Grade Scale */
+    function loadScale() {
+      busyStart("กำลังโหลดสเกล…");
+      callAPI("listGradeScale", [], (rows) => {
+        const tb = $("#tblScale tbody");
+        tb.innerHTML = "";
+        const list = rows && rows.length ? rows : [
+          { MinPercent: 80, GradePoint: 4 },
+          { MinPercent: 75, GradePoint: 3.5 },
+          { MinPercent: 70, GradePoint: 3 },
+          { MinPercent: 65, GradePoint: 2.5 },
+          { MinPercent: 60, GradePoint: 2 },
+          { MinPercent: 55, GradePoint: 1.5 },
+          { MinPercent: 50, GradePoint: 1 },
+          { MinPercent: 0, GradePoint: 0 }
+        ];
+        if (!list.length) { $("#scaleEmpty").style.display = "block"; busyDoneOK("โหลดแล้ว"); return; }
+        $("#scaleEmpty").style.display = "none";
+        list.forEach((r) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><input class="minp number" inputmode="numeric" value="${r.MinPercent}"></td><td><input class="gp number" inputmode="decimal" value="${r.GradePoint}"></td><td><button class="btn secondary mini btnDelScale">ลบ</button></td>`;
+          tb.appendChild(tr);
+        });
+        busyDoneOK("โหลดแล้ว");
+      }, () => busyDoneErr("โหลดไม่สำเร็จ"));
+    }
+    $("#btnLoadScale").addEventListener("click", loadScale);
+    $("#btnAddScale").addEventListener("click", () => {
+      const tb = $("#tblScale tbody");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><input class="minp number" inputmode="numeric" value="0"></td><td><input class="gp number" inputmode="decimal" value="0"></td><td><button class="btn secondary mini btnDelScale">ลบ</button></td>`;
+      tb.appendChild(tr);
+    });
+    $("#tblScale").addEventListener("click", (e) => {
+      if (e.target.closest(".btnDelScale")) e.target.closest("tr").remove();
+    });
+    $("#btnSaveScale").addEventListener("click", () => {
+      const rows = $$("#tblScale tbody tr").map(tr => ({
+        MinPercent: Number($(".minp", tr).value),
+        GradePoint: Number($(".gp", tr).value)
+      }));
+      for (const r of rows) {
+        if (isNaN(r.MinPercent) || r.MinPercent < 0 || r.MinPercent > 100) { toast("ค่าขั้นต่ำต้อง 0–100", "danger"); return; }
+        if (isNaN(r.GradePoint) || r.GradePoint < 0 || r.GradePoint > 4) { toast("เกรดต้อง 0–4", "danger"); return; }
+      }
+      rows.sort((a, b) => b.MinPercent - a.MinPercent);
+      busyStart("กำลังบันทึกสเกล…");
+      callAPI("saveGradeScale", [rows], (res) => {
+        if (res && res.ok !== false) busyDoneOK("บันทึกแล้ว");
+        else busyDoneErr("บันทึกไม่สำเร็จ");
+      });
+    });
+
+    /* Scores */
+    $("#btnLoadScores").addEventListener("click", () => {
+      const cls = $("#scClass").value, asmId = $("#scAssignment").value;
+      if (!asmId) { toast("กรุณาเลือกงาน", "danger"); return; }
+      busyStart("กำลังโหลดรายชื่อ…");
+      callAPI("listStudents", [], (students) => {
+        const listInClass = (students || []).filter(s => s.Class === cls);
+        if (!listInClass.length) { renderScoreEntry([], [], null); busyDoneOK("ไม่มีนักเรียนในห้องนี้"); return; }
+        callAPI("listScores", [{ Class: cls, AssignmentID: asmId }], (scores) => {
+          callAPI("listAssignments", [], (assignments) => {
+            const assignment = assignments.find(a => a.AssignmentID === asmId);
+            renderScoreEntry(listInClass, scores, assignment);
+            busyDoneOK("โหลดแล้ว");
+          }, () => busyDoneErr("โหลดงานไม่สำเร็จ"));
+        }, () => busyDoneErr("โหลดคะแนนไม่สำเร็จ"));
+      }, () => busyDoneErr("โหลดนักเรียนไม่สำเร็จ"));
+    });
+
+    function renderScoreEntry(students, oldScores, assignment) {
+      const tb = $("#tblScoreEntry tbody");
+      tb.innerHTML = "";
+      $("#btnSaveAllScores").disabled = !students.length;
+      if (!students.length || !assignment) { $("#scoreEmpty").style.display = "block"; return; }
+      $("#scoreEmpty").style.display = "none";
+
+      const max = Number(assignment.MaxScore) || 0;
+      const scoreMap = new Map((oldScores || []).map(s => [s.StudentID, s.Score]));
+
+      students.forEach(s => {
+        const val = scoreMap.has(s.StudentID) ? scoreMap.get(s.StudentID) : "";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${s.StudentID}</td><td>${s.Name}</td><td><input class="scoreInput" data-student="${s.StudentID}" style="width:120px" placeholder="0" inputmode="decimal" value="${val}"></td><td class="number">${max}</td>`;
+        tb.appendChild(tr);
+      });
+
+      $("#btnSaveAllScores").onclick = () => {
+        const inputs = $$(".scoreInput", tb);
+        if (!inputs.length) { toast("ไม่มีข้อมูลสำหรับบันทึก", "danger"); return; }
+        const cls = $("#scClass").value; const asmId = $("#scAssignment").value;
+        busyStart("กำลังบันทึกคะแนน…");
+        let done = 0, ok = 0, fail = 0;
+        const finish = () => {
+          if (done === inputs.length) {
+            if (fail) busyDoneErr(`สำเร็จ ${ok}, ผิดพลาด ${fail}`);
+            else busyDoneOK(`บันทึกทั้งหมดสำเร็จ (${ok})`);
+          }
+        };
+        inputs.forEach(inp => {
+          const sid = inp.getAttribute("data-student");
+          const val = inp.value.trim();
+          if (val === "") { done++; finish(); return; }
+          const num = Number(val);
+          if (isNaN(num) || num < 0) {
+            fail++; done++; inp.style.borderColor = 'red'; finish(); return;
+          }
+          const item = { Class: cls, StudentID: sid, AssignmentID: asmId, Score: num };
+          callAPI("addScore", [item], (res) => { if (res && res.ok !== false) ok++; else fail++; done++; finish(); },
+            () => { fail++; done++; finish(); });
+        });
+      };
+    }
+
+    /* Summary */
+    $("#btnRebuild").addEventListener("click", () => toast("คำนวณจากคะแนนล่าสุดแล้ว"));
+    $("#btnLoadSummary").addEventListener("click", () => {
+      const Class = $("#sumClass").value;
+      busyStart("กำลังโหลดสรุป…");
+      callAPI("getSummary", [{ Class }], (rows) => {
+        renderSummary(rows || []); busyDoneOK("โหลดแล้ว");
+      }, (e) => { busyDoneErr("โหลดไม่สำเร็จ"); toast(e, "danger"); });
+    });
+
+    function renderSummary(rows) {
+      const tb = $("#tblSummary tbody");
+      tb.innerHTML = "";
+      if (!rows.length) { $("#summaryEmpty").style.display = "block"; return; }
+      $("#summaryEmpty").style.display = "none";
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${r.Class}</td><td>${r.StudentID}</td><td>${r.Name}</td><td class="number">${r.SumScore||0}</td><td class="number">${r.SumMax||0}</td><td class="number">${(r.Percent||0).toFixed ? r.Percent.toFixed(2) : r.Percent}</td><td class="number">${r.GradePoint}</td>`;
+        tb.appendChild(tr);
+      });
+    }
+    $("#btnExportCsv").addEventListener("click", () => {
+      const Class = $("#sumClass").value;
+      callAPI("exportSummaryCsv", [{ Class }], (res) => {
+        const data = (res && res.content) ? res.content : res;
+        const name = (res && res.filename) ? res.filename : `summary_${Class||"all"}.csv`;
+        const blob = new Blob([data], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+        toast("กำลังดาวน์โหลด CSV");
+      }, (err) => toast(err, "danger"));
+    });
+
+    /* Default */
+    setWho("ยังไม่เข้าสู่ระบบ", "-");
+    showArea(null);
+  </script>
+</body>
+</html>
