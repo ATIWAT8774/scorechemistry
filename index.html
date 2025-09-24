@@ -458,6 +458,47 @@
   </div>
 
   <script>
+
+     const API_BASE = "https://script.google.com/macros/s/AKfycbzAZT9ozAVHskkVl6wiWX6uDtZCTt_LgbLFWDBIPPABWEkyGQo6KRV40EiDlCdJmBBO/exec";
+
+  function callAPI(name, args = [], success, failure) {
+    // ถ้ารันผ่าน HtmlService ใน GAS ใช้ google.script.run
+    if (env.hasServer) {
+      try {
+        google.script.run
+          .withSuccessHandler(success)
+          .withFailureHandler(err => {
+            console.error(err);
+            failure && failure(err && err.message ? err.message : "เกิดข้อผิดพลาด");
+          })[name](...args);
+      } catch (e) {
+        console.error(e);
+        failure && failure("เรียกใช้งานไม่ได้");
+      }
+      return;
+    }
+
+    // ถ้ารันนอก GAS → เรียกผ่าน fetch ไปยัง Web App
+    fetch(API_BASE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: name, args })
+    })
+    .then(async (res) => {
+      const data = await res.json().catch(()=>({ ok:false, error:"รูปแบบ JSON ไม่ถูกต้อง" }));
+      if (!res.ok || data.ok === false) {
+        const msg = (data && data.error) ? data.error : `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+      // บาง API (เช่น listXxx) ไม่ได้คืน {ok:true} แต่คืน array → ถือว่า success
+      success && success(data);
+    })
+    .catch(err => {
+      console.error(err);
+      failure && failure(err.message || "โหมดเว็บ: พบข้อผิดพลาด");
+    });
+  }
+    
     /* Helpers */
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
